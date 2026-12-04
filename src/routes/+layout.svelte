@@ -6,7 +6,6 @@
   import Brand from "$lib/components/Brand.svelte";
   import CommandPalette from "$lib/components/CommandPalette.svelte";
   import ThemeToggle from "$lib/components/ThemeToggle.svelte";
-  import ToastStack from "$lib/components/ToastStack.svelte";
   import { showToast } from "$lib/components/toast.js";
   import { Button } from "$lib/components/ui/button";
   import {
@@ -38,6 +37,7 @@
     X,
   } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
+  import { Toaster } from "svelte-sonner";
   import "../app.css";
 
   let { children, data } = $props();
@@ -517,4 +517,4 @@
   {/key}
 {/if}
 
-<ToastStack />
+<Toaster closeButton position="top-right" />

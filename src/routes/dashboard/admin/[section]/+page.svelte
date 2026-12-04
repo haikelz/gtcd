@@ -4,6 +4,7 @@
   import { page } from "$app/state";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import SEO from "$lib/components/SEO.svelte";
+  import { showToast } from "$lib/components/toast.js";
   import CopyField from "$lib/components/CopyField.svelte";
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
@@ -24,6 +25,7 @@
   } from "$lib/components/ui/alert";
   import { t } from "$lib/display";
   import { NATIVE_SECTIONS, type NativeSection } from "$lib/native-admin";
+  import type { SubmitFunction } from "@sveltejs/kit";
   import type { PageProps } from "./$types";
 
   let { data, form }: PageProps = $props();
@@ -54,18 +56,29 @@
   function userUrl(path: string) {
     return `${sectionUrl("users")}&resource=${encodeURIComponent(path.split("/").at(-1) ?? "")}`;
   }
-  function begin() {
+  const begin: SubmitFunction = () => {
     pending = true;
     revealed = false;
-    return async ({ update }: { update: () => Promise<void> }) => {
+    return async ({ result, update }) => {
       try {
         await update();
         revealed = true;
+        if (result.type === "failure") {
+          if (typeof result.data?.problem?.message === "string") {
+            showToast(result.data.problem.message, "error");
+          }
+        } else if (result.type === "success") {
+          const messages = result.data?.nativePage?.messages;
+          const latest = messages?.at(-1);
+          if (latest) {
+            showToast(latest.text, latest.error ? "error" : "success");
+          }
+        }
       } finally {
         pending = false;
       }
     };
-  }
+  };
   function enhancePost(node: HTMLFormElement) {
     if (node.method.toLowerCase() === "post") return enhance(node, begin);
   }

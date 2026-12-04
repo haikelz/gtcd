@@ -7,6 +7,7 @@
   import PeriodChange from "$lib/components/PeriodChange.svelte";
   import ReportSkeleton from "$lib/components/ReportSkeleton.svelte";
   import SEO from "$lib/components/SEO.svelte";
+  import { showToast } from "$lib/components/toast.js";
   import { Badge } from "$lib/components/ui/badge";
   import { Button } from "$lib/components/ui/button";
   import {
@@ -38,10 +39,23 @@
 
   // The deleted goal takes its button along; the heading keeps focus in
   // the list, and the status message below it reports the result.
-  const goalDeleted: SubmitFunction = () => {
+  const goalSubmitted: SubmitFunction = (event) => {
+    const deleting = event.action.search.includes("/delete");
+
     return async ({ result, update }) => {
       await update();
-      if (result.type !== "success") return;
+      if (result.type === "success") {
+        if (typeof result.data?.saved === "string") {
+          showToast(result.data.saved, "success");
+        }
+      } else if (
+        result.type === "failure" &&
+        typeof result.data?.message === "string"
+      ) {
+        showToast(result.data.message, "error");
+      }
+
+      if (result.type !== "success" || !deleting) return;
 
       await tick();
       manageHeading?.focus();
@@ -233,7 +247,7 @@
                     action={dashboardHref("?/rename")}
                     class="flex min-w-0 flex-1 items-end gap-2"
                     method="POST"
-                    use:enhance
+                    use:enhance={goalSubmitted}
                   >
                     <input name="id" type="hidden" value={goal.id} />
                     <div class="grid min-w-0 flex-1 gap-1.5">
@@ -255,7 +269,7 @@
                   <form
                     action={dashboardHref("?/delete")}
                     method="POST"
-                    use:enhance={goalDeleted}
+                    use:enhance={goalSubmitted}
                   >
                     <input name="id" type="hidden" value={goal.id} />
                     <Button
@@ -276,7 +290,7 @@
               data.goals.length > 0 && "border-t border-border pt-4",
             ]}
             method="POST"
-            use:enhance
+            use:enhance={goalSubmitted}
           >
             <h3 class="text-sm font-medium" id="goals-add">
               {t("goals.addTitle")}

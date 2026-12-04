@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { enhance } from "$app/forms";
   import { dashboardHref, formatCount, t } from "$lib/display";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import SEO from "$lib/components/SEO.svelte";
+  import { showToast } from "$lib/components/toast.js";
   import {
     Alert,
     AlertDescription,
@@ -28,6 +30,7 @@
     FileArchive,
     RefreshCw,
   } from "@lucide/svelte";
+  import type { SubmitFunction } from "@sveltejs/kit";
 
   const formatOptions = [
     {
@@ -61,6 +64,18 @@
 
   let format = $derived(form?.values?.format ?? "csv");
 
+  const notifyExport: SubmitFunction = () => {
+    return async ({ result, update }) => {
+      if (result.type === "failure" && typeof result.data?.error === "string") {
+        showToast(result.data.error, "error");
+      } else if (result.type === "redirect") {
+        showToast(t("exports.preparingTitle"), "success");
+      }
+
+      await update();
+    };
+  };
+
   const job = $derived(data.job);
   const isReady = $derived(job?.finished_at && !job.error);
   const exportState = $derived(
@@ -89,7 +104,12 @@
 {/if}
 
 <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-  <form action={dashboardHref("?/create")} class="min-w-0" method="POST">
+  <form
+    action={dashboardHref("?/create")}
+    class="min-w-0"
+    method="POST"
+    use:enhance={notifyExport}
+  >
     <Frame>
       <FrameHeader>
         <FrameTitle id="export-create-heading"

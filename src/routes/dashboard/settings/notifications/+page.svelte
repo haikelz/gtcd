@@ -108,6 +108,13 @@
     return async ({ result, update }) => {
       try {
         await update({ reset: false });
+        if (
+          result.type === "failure" &&
+          typeof result.data?.message === "string"
+        ) {
+          showToast(result.data.message, "error");
+          return;
+        }
         if (result.type !== "success") return;
         if (result.data?.action === "add") {
           type = "slack";

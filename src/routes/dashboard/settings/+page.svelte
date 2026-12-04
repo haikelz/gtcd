@@ -160,6 +160,18 @@
     }
   });
 
+  const siteSettingsSubmit: SubmitFunction = () => {
+    return async ({ result, update }) => {
+      await update();
+      if (
+        result.type === "failure" &&
+        typeof result.data?.message === "string"
+      ) {
+        showToast(result.data.message, "error");
+      }
+    };
+  };
+
   let publicMode = $derived(
     settingsValues?.public ?? data.site.settings.public ?? "private"
   );
@@ -250,6 +262,12 @@
 
       return async ({ result, update }) => {
         await update();
+        if (result.type === "failure") {
+          if (typeof result.data?.message === "string") {
+            showToast(result.data.message, "error");
+          }
+          return;
+        }
         if (result.type !== "success") return;
 
         showToast(t(done), "success");
@@ -306,7 +324,7 @@
     class="flex min-w-0 flex-col gap-4"
     id="site-settings"
     method="POST"
-    use:enhance
+    use:enhance={siteSettingsSubmit}
   >
     <input name="siteId" type="hidden" value={data.site.id} />
     <Frame>
@@ -1099,7 +1117,11 @@
       </Frame>
     {/if}
     {#if data.canCreateSite}
-      <form action={dashboardHref("?/createSite")} method="POST">
+      <form
+        action={dashboardHref("?/createSite")}
+        method="POST"
+        use:enhance={siteSettingsSubmit}
+      >
         <Frame>
           <FrameHeader>
             <FrameTitle id="add-site-heading"

@@ -155,6 +155,13 @@
   const noteSubmitted: SubmitFunction = () => {
     return async ({ result, update }) => {
       await update();
+      if (
+        result.type === "failure" &&
+        typeof result.data?.message === "string"
+      ) {
+        showToast(result.data.message, "error");
+        return;
+      }
       if (result.type !== "success") return;
 
       if (typeof result.data?.message === "string") {

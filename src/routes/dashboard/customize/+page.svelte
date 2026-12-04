@@ -92,6 +92,11 @@
           typeof result.data?.message === "string"
         ) {
           showToast(result.data.message, "success");
+        } else if (
+          result.type === "failure" &&
+          typeof result.data?.message === "string"
+        ) {
+          showToast(result.data.message, "error");
         }
       } finally {
         alertPending = false;
@@ -103,14 +108,30 @@
     layout.widgets.map((widget) => ({ ...widget }))
   );
 
-  const notifyAndUpdate: SubmitFunction = () => {
+  const notifyAndUpdate: SubmitFunction = (event) => {
+    const savingView = event.action.search.includes("/saveView");
+    const viewName = event.formData.get("name");
+
     return async ({ result, update }) => {
+      if (
+        result.type === "redirect" &&
+        savingView &&
+        typeof viewName === "string"
+      ) {
+        showToast(t("customize.viewSaved", { name: viewName }), "success");
+      }
+
       await update({ reset: false });
       if (
         result.type === "success" &&
         typeof result.data?.message === "string"
       ) {
         showToast(result.data.message, "success");
+      } else if (
+        result.type === "failure" &&
+        typeof result.data?.message === "string"
+      ) {
+        showToast(result.data.message, "error");
       }
     };
   };
