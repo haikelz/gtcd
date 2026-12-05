@@ -137,15 +137,35 @@ test("error toasts stay until dismissed", async ({ page }) => {
   await page.route("**/logout", (route) => route.fulfill({ status: 503 }));
 
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  const toast = page.getByRole("alert").filter({
+  const toast = page.locator("[data-sonner-toast]").filter({
     hasText: "Unable to sign out.",
   });
   await expect(toast).toBeVisible();
   await page.waitForTimeout(6_000);
   await expect(toast).toBeVisible();
 
-  await toast.getByRole("button", { name: "Dismiss notification" }).click();
+  await toast.getByRole("button", { name: "Close toast" }).click();
   await expect(toast).toHaveCount(0);
+});
+
+test("Sonner follows the saved theme and updates when the theme changes", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("gtcd_theme", "dark"));
+  await signIn(page);
+  await page.goto("/dashboard/settings?site=1");
+  await page.waitForLoadState("networkidle");
+
+  const toaster = page.locator("[data-sonner-toaster]");
+  await page.getByRole("button", { name: "Send test visit" }).click();
+  await expect(
+    page.locator("[data-sonner-toast]").filter({ hasText: "Test visit sent" })
+  ).toBeVisible();
+  await expect(toaster).toHaveAttribute("data-sonner-theme", "dark");
+
+  await page.getByRole("button", { name: "Color theme: Dark" }).click();
+  await page.getByRole("menuitemradio", { name: "Light" }).click();
+  await expect(toaster).toHaveAttribute("data-sonner-theme", "light");
 });
 
 test("other toasts pause while hovered", async ({ page }) => {

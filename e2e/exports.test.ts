@@ -43,6 +43,11 @@ test("exports handle stable GoatCounter, refresh completion, and download the co
   }
 
   await page.getByRole("button", { name: "Create export" }).click();
+  await expect(
+    page
+      .locator("[data-sonner-toast]")
+      .filter({ hasText: "GoatCounter is preparing this export" })
+  ).toBeVisible();
   await expect(page).toHaveURL(/export=\d+/);
   // GoatCounter 2.7 rejects an unknown "format" field; CSV never sends it.
   const bodies = await (

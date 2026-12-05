@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import EmptyState from "$lib/components/EmptyState.svelte";
@@ -108,22 +109,23 @@
     layout.widgets.map((widget) => ({ ...widget }))
   );
 
-  const notifyAndUpdate: SubmitFunction = (event) => {
-    const savingView = event.action.search.includes("/saveView");
-    const viewName = event.formData.get("name");
-
+  const notifyAndUpdate: SubmitFunction = () => {
     return async ({ result, update }) => {
-      if (
-        result.type === "redirect" &&
-        savingView &&
-        typeof viewName === "string"
-      ) {
-        showToast(t("customize.viewSaved", { name: viewName }), "success");
-      }
-
       await update({ reset: false });
       if (
         result.type === "success" &&
+        result.data?.action === "saveView" &&
+        typeof result.data?.message === "string"
+      ) {
+        showToast(result.data.message, "success");
+        if (typeof result.data.redirectTo === "string") {
+          await goto(resolve(result.data.redirectTo as "/dashboard"));
+        }
+      }
+
+      if (
+        result.type === "success" &&
+        result.data?.action !== "saveView" &&
         typeof result.data?.message === "string"
       ) {
         showToast(result.data.message, "success");

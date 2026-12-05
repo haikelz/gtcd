@@ -43,6 +43,9 @@ test("an admin adds a goal and sees its visitors, conversion rate and change", a
     await manage.getByLabel("Event name or page path").fill(path);
     await manage.getByRole("button", { name: "Add goal" }).click();
     await expect(manage.getByRole("status")).toHaveText("Goal added.");
+    await expect(
+      page.locator("[data-sonner-toast]").filter({ hasText: "Goal added." })
+    ).toBeVisible();
   }
 
   try {
@@ -92,12 +95,20 @@ test("an admin adds a goal and sees its visitors, conversion rate and change", a
       .getByRole("button", { name: "Save name" })
       .click();
     await expect(manage.getByRole("status")).toHaveText("Goal renamed.");
+    await expect(
+      page.locator("[data-sonner-toast]").filter({ hasText: "Goal renamed." })
+    ).toBeVisible();
     await expect(report.getByRole("row", { name: /Upgraded/ })).toBeVisible();
   } finally {
     for (const name of ["Read the journal", "Upgraded", "Upgrade clicked"]) {
       const remove = manage.getByRole("button", { name: `Delete ${name}` });
       if (await remove.count()) {
         await remove.click();
+        await expect(
+          page
+            .locator("[data-sonner-toast]")
+            .filter({ hasText: "Goal deleted." })
+        ).toBeVisible();
         await expect(remove).toHaveCount(0);
       }
     }

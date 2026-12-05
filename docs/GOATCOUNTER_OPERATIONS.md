@@ -297,8 +297,9 @@ Kubernetes only; Compose installs have no scheduled backup (see
 [Database and storage](#2-database-and-storage) for a manual consistent copy).
 With `BACKUP_RESTIC_REPOSITORY`, `BACKUP_RESTIC_PASSWORD`,
 `BACKUP_S3_ACCESS_KEY_ID` and `BACKUP_S3_SECRET_ACCESS_KEY` in `k8s/.env`,
-`deploy-k8s.sh` creates the `gtcd-backup` Secret and CronJob
-(`k8s/gtcd/backup.yaml`). Every night at 03:30, cluster time, one pod:
+`deploy-k8s.sh` creates the `gtcd-backup` Secret and two CronJobs
+(`k8s/gtcd/backup.yaml` and `k8s/gtcd/backup-verify.yaml`). Every night at
+03:30, cluster time, one pod:
 
 1. copies GoatCounter's database with `VACUUM INTO` over a read-only
    connection, a consistent snapshot while `serve` keeps writing;
@@ -321,6 +322,13 @@ the last three successful and failed runs, and
 `RESTIC_*` and `AWS_*` variables exported, `restic snapshots` lists them from
 any machine, and `restic restore latest --target ./restore` fetches the newest
 into `./restore/backup/`.
+
+**Weekly restore check.** At 04:30 Sunday, cluster time, a separate job restores
+the newest snapshot to an ephemeral volume, checks that its SQLite database
+passes `PRAGMA integrity_check` and contains GoatCounter's core tables, and
+validates the Redis RDB with `redis-check-rdb`. It rejects snapshots older than
+48 hours. The volume is deleted with the pod; neither production data volume is
+mounted. Inspect runs with `kubectl get jobs -l app=gtcd-backup-verify`.
 
 **Restoring GoatCounter.** Stop it, copy the file over the database, and drop
 the old WAL files:

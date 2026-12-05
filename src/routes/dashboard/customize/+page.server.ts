@@ -140,7 +140,11 @@ export const actions = {
     if (returnTo) {
       const target = new URLSearchParams(query);
       const search = target.toString();
-      throw redirect(303, search ? `${returnTo}?${search}` : returnTo);
+      return {
+        action: "saveView",
+        message: translate(locals.locale, "customize.viewSaved", { name }),
+        redirectTo: search ? `${returnTo}?${search}` : returnTo,
+      };
     }
 
     return {

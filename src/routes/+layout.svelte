@@ -44,6 +44,7 @@
   let signingOut = $state(false);
   let sidebarOpen = $state(false);
   let desktopSidebarOpen = $state(true);
+  let toastTheme = $state<"dark" | "light">("light");
   let wideViewport = $state(false);
   // Read in the browser only, as in CommandPalette.
   let isMac = $state(false);
@@ -289,6 +290,18 @@
     isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
     desktopSidebarOpen =
       localStorage.getItem("gtcd_desktop_sidebar") !== "false";
+    function syncToastTheme() {
+      toastTheme = document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light";
+    }
+    syncToastTheme();
+    const themeObserver = new MutationObserver(syncToastTheme);
+    themeObserver.observe(document.documentElement, {
+      attributeFilter: ["class"],
+      attributes: true,
+    });
+
     const media = window.matchMedia("(min-width: 1024px)");
     function handleResize() {
       wideViewport = media.matches;
@@ -300,6 +313,7 @@
     return () => {
       media.removeEventListener("change", handleResize);
       document.removeEventListener("keydown", handleKeydown);
+      themeObserver.disconnect();
     };
   });
 
@@ -517,4 +531,4 @@
   {/key}
 {/if}
 
-<Toaster closeButton position="top-right" />
+<Toaster closeButton position="top-right" theme={toastTheme} />

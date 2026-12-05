@@ -182,8 +182,9 @@ if [[ "$backup_ready" == true ]]; then
     --dry-run=client -o yaml | kubectl apply -f -
   rm -f "$backup_env"
   render_apply "$APP_DIR/backup.yaml"
+  render_apply "$APP_DIR/backup-verify.yaml"
 else
-  echo "  BACKUP_* variables not all set - skipping nightly backups (gtcd/backup.yaml)."
+  echo "  BACKUP_* variables not all set - skipping backups and restore checks."
 fi
 
 # A Secret update alone never restarts pods; roll so pods pick up the

@@ -28,6 +28,11 @@ test("saved views retain their site and traffic alerts validate and persist", as
   await page.getByRole("menuitem", { name: "Save current view…" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Journal traffic");
   await page.getByRole("button", { name: "Save view", exact: true }).click();
+  await expect(
+    page
+      .locator("[data-sonner-toast]")
+      .filter({ hasText: "Saved “Journal traffic”." })
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/dashboard\?/);
   await expect(page).toHaveURL(/site=2/);
   await page.goto("/dashboard/customize?site=1");
@@ -41,6 +46,16 @@ test("saved views retain their site and traffic alerts validate and persist", as
   await expect(page).toHaveURL(/site=2/);
   await expect(page).toHaveURL(/group=day/);
 
+  await page.goto("/dashboard/customize?site=2");
+  await page.getByRole("button", { name: "Delete Journal traffic" }).click();
+  await expect(
+    page.locator("[data-sonner-toast]").filter({ hasText: "View deleted." })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Journal traffic", exact: true })
+  ).toHaveCount(0);
+
+  await page.goto("/dashboard?site=2&range=month&filter=docs&group=day");
   const comparison = page.getByRole("region", { name: "Period comparison" });
   await expect(
     comparison.getByText("United States", { exact: false })

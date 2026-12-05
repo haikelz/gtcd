@@ -48,6 +48,7 @@ COPY --from=builder --chown=node:node /app/build ./build
 COPY --from=builder --chown=node:node /app/package.json ./
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/scripts/start.mjs ./scripts/start.mjs
+COPY --from=builder --chown=node:node /app/scripts/verify-restored-backup.mjs ./scripts/verify-restored-backup.mjs
 
 # Numeric UID/GID so Kubernetes securityContext and volume ownership stay stable.
 USER 1000:1000

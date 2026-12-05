@@ -75,6 +75,9 @@ test("an admin adds a webhook channel, sends a test message and never sees the U
     await page.getByLabel("Scheduled summaries").check();
     await page.getByRole("button", { name: "Add channel" }).click();
     await expect(
+      page.locator("[data-sonner-toast]").filter({ hasText: "Channel added." })
+    ).toBeVisible();
+    await expect(
       page.getByText("Channel added.", { exact: false })
     ).toBeVisible();
 
@@ -107,6 +110,11 @@ test("an admin adds a webhook channel, sends a test message and never sees the U
     });
 
     await item.getByRole("button", { name: /Delete/ }).click();
+    await expect(
+      page
+        .locator("[data-sonner-toast]")
+        .filter({ hasText: "Channel deleted." })
+    ).toBeVisible();
     await expect(page.getByText("Channel deleted.")).toBeVisible();
     await expect(
       page.getByRole("listitem").filter({ hasText: label })
