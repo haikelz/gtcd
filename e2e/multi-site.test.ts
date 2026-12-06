@@ -54,9 +54,15 @@ test("exports, settings and test visits act on the selected second site", async 
   const exportRequest = await submitAction(page, "Create export");
   expect(new URL(exportRequest.url()).searchParams.get("site")).toBe("2");
   const exportResponse = await exportRequest.response();
-  expect(exportResponse?.headers().location).toMatch(
-    /^\/dashboard\/exports\?site=2&export=\d+$/
-  );
+  expect(exportResponse).not.toBeNull();
+  const exportResult = await exportResponse!.json();
+  expect(exportResult).toMatchObject({
+    type: "redirect",
+    location: expect.stringMatching(
+      /^\/dashboard\/exports\?site=2&export=\d+$/
+    ),
+  });
+  await expect(page).toHaveURL(/\/dashboard\/exports\?site=2&export=\d+$/);
 
   await page.goto("/dashboard/settings?site=2");
   const updateRequests = await requestsDuring(page, async () => {

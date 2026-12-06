@@ -140,12 +140,16 @@ test("webhook channels refuse private and non-https targets the operator did not
       .fill(`https://127.0.0.1:${receiver.port}/hook`);
     await page.getByRole("button", { name: "Add channel" }).click();
     await expect(
-      page.getByText(
-        "This URL points to a private, local or reserved address.",
-        {
+      page
+        .getByRole("region", { name: "Add a channel" })
+        .getByText("This URL points to a private, local or reserved address.", {
           exact: false,
-        }
-      )
+        })
+    ).toBeVisible();
+    await expect(
+      page.locator("[data-sonner-toast]").filter({
+        hasText: "This URL points to a private, local or reserved address.",
+      })
     ).toBeVisible();
 
     for (const [url, message] of [

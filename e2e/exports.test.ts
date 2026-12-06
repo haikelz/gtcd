@@ -134,8 +134,12 @@ test("the hourly export limit says when to retry and does not stall reports", as
   await page.goto("/dashboard/exports?site=1");
   await page.getByLabel("Start after hit ID").fill("998");
   await page.getByRole("button", { name: "Create export" }).click();
+  const cooldownMessage = "Try again in about 30 min.";
   await expect(
-    page.getByText("Try again in about 30 min.", { exact: false })
+    page.getByRole("alert").getByText(cooldownMessage, { exact: false })
+  ).toBeVisible();
+  await expect(
+    page.locator("[data-sonner-toast]").filter({ hasText: cooldownMessage })
   ).toBeVisible();
   // Later visits say how long the shared limit lasts before anyone clicks.
   await page.goto("/dashboard/exports?site=1");

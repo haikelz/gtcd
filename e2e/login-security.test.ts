@@ -55,7 +55,17 @@ test("TOTP attempts spent while GoatCounter is unavailable are given back", asyn
   // Six outages exceed the five-try limit; refunds keep the challenge alive.
   for (let attempt = 0; attempt < 6; attempt++) {
     await code.fill("123456");
+    const response = page.waitForResponse((candidate) => {
+      const url = new URL(candidate.url());
+      return (
+        candidate.request().method() === "POST" &&
+        url.pathname === "/login" &&
+        url.search.includes("/totp")
+      );
+    });
     await page.getByRole("button", { name: "Verify" }).click();
+    await response;
+    await expect(page.getByRole("button", { name: "Verify" })).toBeEnabled();
     await expect(
       page.getByText("GoatCounter is currently unavailable.", { exact: false })
     ).toBeVisible();

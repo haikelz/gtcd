@@ -427,6 +427,9 @@ export const actions = {
     }
 
     await recordAudit({ ...deleteAudit, outcome: "success" });
-    return { saved: translate(locals.locale, "goals.deleted") };
+    return {
+      action: "delete",
+      saved: translate(locals.locale, "goals.deleted"),
+    };
   },
 };

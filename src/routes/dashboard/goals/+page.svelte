@@ -39,9 +39,7 @@
 
   // The deleted goal takes its button along; the heading keeps focus in
   // the list, and the status message below it reports the result.
-  const goalSubmitted: SubmitFunction = (event) => {
-    const deleting = event.action.search.includes("/delete");
-
+  const goalSubmitted: SubmitFunction = () => {
     return async ({ result, update }) => {
       await update();
       if (result.type === "success") {
@@ -55,7 +53,7 @@
         showToast(result.data.message, "error");
       }
 
-      if (result.type !== "success" || !deleting) return;
+      if (result.type !== "success" || result.data?.action !== "delete") return;
 
       await tick();
       manageHeading?.focus();
